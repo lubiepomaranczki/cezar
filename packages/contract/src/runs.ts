@@ -582,6 +582,46 @@ export type ApiRun = z.infer<typeof apiRunSchema>;
 
 // ---- the cross-project index --------------------------------------------------------------
 
+/** The board column a task sits in, derived from its current step (spec 2026-12-03-task-board). */
+export const boardStageSchema = z.enum(['queued', 'plan', 'build', 'test', 'review', 'ship', 'done']);
+export type BoardStage = z.infer<typeof boardStageSchema>;
+
+/** Where a task is on the board and since when; `since` is when it entered that stage. */
+export const runBoardPlacementSchema = z.object({ stage: boardStageSchema, since: z.string() });
+export type RunBoardPlacement = z.infer<typeof runBoardPlacementSchema>;
+
+/** What a live agent is doing, read off its latest tool calls (spec 2026-12-03-task-board). */
+export const agentPhaseSchema = z.enum([
+  'thinking',
+  'planning',
+  'exploring',
+  'implementing',
+  'testing',
+  'reviewing',
+  'delegating',
+  'shipping',
+  'ci',
+  'running',
+]);
+export type AgentPhase = z.infer<typeof agentPhaseSchema>;
+
+export const agentActivitySchema = z.object({
+  phase: agentPhaseSchema,
+  /** The latest tool call in a few words: a command, a file name, a sub-agent's task. */
+  detail: z.string().max(120).optional(),
+  /** The agent's own in-progress todo item, when it keeps a list. */
+  todo: z.string().max(120).optional(),
+  /** The workflow step, on a chain of more than one. */
+  step: z.string().max(80).optional(),
+  /** The board column the agent's work is in: its latest DECISIVE phase, so a file read or a stray
+   *  command mid-implementation does not move the card back and forth. */
+  focus: z.enum(['planning', 'implementing', 'testing', 'reviewing']).optional(),
+  /** When `focus` last changed — the card's time in its column. */
+  focusSince: z.string().optional(),
+  at: z.string(),
+});
+export type AgentActivity = z.infer<typeof agentActivitySchema>;
+
 /**
  * One run in the WORKSPACE-level index (`GET /api/v1/workspace/runs-index`) — the ⌘K palette's
  * "find a task in any project" list, and the global Tasks page's rows.
@@ -659,6 +699,13 @@ export const runIndexEntrySchema = z.object({
   /** When the run last moved — its newest step start/finish, else its own times. The index is
    *  sorted on it; the slim row carries no steps, so the cockpit cannot derive it itself. */
   lastActivityAt: z.string(),
+  /** Board column and time in it, computed from `steps[]` and `workflowDef`, which this row omits. */
+  board: runBoardPlacementSchema.optional(),
+  /** When the current wait on the user began — the board's "waiting on you" clock. */
+  waitingSince: z.string().optional(),
+  /** Live only: what a running agent is doing now. In memory, never persisted; absent after a
+   *  restart until the agent's next tool call. */
+  agentActivity: agentActivitySchema.optional(),
   /**
    * The eight fields `taskReference()` (`web/src/lib/tasks-table.ts`) reads to decide a task's PR
    * or issue chip. Carried verbatim rather than pre-resolved into a `{kind, number, url}` on the

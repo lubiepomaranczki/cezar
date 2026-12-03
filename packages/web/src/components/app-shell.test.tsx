@@ -164,12 +164,13 @@ describe('AppShell', () => {
     expect(within(nav()).queryByRole('link', { name: 'Settings' })).toBeNull()
   })
 
-  it('renders the Workspace group: Dashboard, All tasks, Inbox and Settings — never a Manager row', () => {
+  it('renders the Workspace group: Dashboard, All tasks, Board, Inbox and Settings — never a Manager row', () => {
     renderShell()
     const workspace = () => screen.getByRole('navigation', { name: 'Workspace' })
     expect(within(workspace()).getAllByRole('link').map((a) => a.textContent)).toEqual([
       'Dashboard',
       'All tasks',
+      'Board',
       'Inbox',
       'Settings',
     ])
@@ -181,6 +182,7 @@ describe('AppShell', () => {
     expect(within(workspace()).getAllByRole('link').map((a) => a.textContent)).toEqual([
       'Dashboard',
       'All tasks',
+      'Board',
       'Inbox',
       'Settings',
     ])

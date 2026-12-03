@@ -5,6 +5,7 @@ import {
   ArrowLeftIcon,
   EyeIcon,
   EyeOffIcon,
+  KanbanIcon,
   LayersIcon,
   ListChecksIcon,
   SearchIcon,
@@ -531,6 +532,14 @@ export function GlobalTasksRoute() {
           {visible.length} of {allTasks.length}
         </span>
         <div className="hidden md:block">{search}</div>
+        <Link
+          to="/board"
+          data-slot="global-tasks-board-link"
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          <KanbanIcon aria-hidden="true" className="size-3.5" />
+          Board
+        </Link>
       </header>
 
 

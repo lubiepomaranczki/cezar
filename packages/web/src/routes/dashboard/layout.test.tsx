@@ -9,6 +9,7 @@ describe('dashboard layout persistence', () => {
   it('adds new overview modules without changing the relative order of saved modules', () => {
     expect(normalizeOrder()).toEqual([
       'overview',
+      'board',
       'needsYou',
       'recent',
       'fleet',
@@ -21,6 +22,7 @@ describe('dashboard layout persistence', () => {
     expect(normalizeOrder([...saved])).toEqual([
       'overview',
       ...saved,
+      'board',
       'automations',
       'portfolio',
     ])
@@ -33,7 +35,7 @@ describe('dashboard layout persistence', () => {
       'usage',
       'trends',
     ] as const
-    expect(normalizeOrder([...moved])).toEqual([...moved, 'automations'])
+    expect(normalizeOrder([...moved])).toEqual([...moved, 'board', 'automations'])
     expect(dashboardPreferencesInputSchema.parse({ order: moved }).order).toEqual(moved)
     expect(dashboardPreferencesSchema.parse({ order: moved }).order).toEqual(moved)
   })
@@ -42,6 +44,7 @@ describe('dashboard layout persistence', () => {
       'overview',
       'usage',
       'fleet',
+      'board',
       'needsYou',
       'recent',
       'automations',
@@ -51,6 +54,7 @@ describe('dashboard layout persistence', () => {
     expect(normalizeOrder(['usage', 'usage'])).toEqual([
       'overview',
       'usage',
+      'board',
       'needsYou',
       'recent',
       'fleet',
@@ -114,6 +118,6 @@ it('upgrades the previous default without leaving Automations after Projects', (
     'trends',
   ] as const
   expect(normalizeOrder([...old])).toEqual(normalizeOrder())
-  // A complete order can be an intentional drag to the last position.
-  expect(normalizeOrder([...old, 'automations'])).toEqual([...old, 'automations'])
+  // A complete order can be an intentional drag to the last position; a newer module joins after it.
+  expect(normalizeOrder([...old, 'automations'])).toEqual([...old, 'automations', 'board'])
 })

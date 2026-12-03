@@ -43,6 +43,7 @@ import {
 import { TasksOverviewRoute } from './routes/tasks-overview'
 import { NowRoute, nowScopeFromState } from './routes/now/now'
 import { GlobalTasksRoute } from './routes/global-tasks'
+import { BoardRoute } from './routes/board'
 
 // Dashboard charts, drag controls and exports are paid for only on this route.
 const DashboardRoute = lazyRoute('dashboard', () =>
@@ -408,6 +409,7 @@ const PAGE_TITLE_ROUTES = [
   { pattern: '/', pageLabel: 'Now' },
   { pattern: '/tasks', pageLabel: 'Tasks' },
   { pattern: '/dashboard', pageLabel: 'Dashboard' },
+  { pattern: '/board', pageLabel: 'Board' },
   { pattern: '/manager/new', pageLabel: 'New manager' },
   { pattern: '/manager/now', pageLabel: 'Now' },
   { pattern: '/manager/approvals', pageLabel: 'Approvals' },
@@ -823,6 +825,8 @@ export const AppRoutes = memo(function AppRoutes() {
           keep redirecting to the boot project's thread (`LegacyPathRedirect` below owns it).
           React Router ranks this static segment above that `*`, so the two never compete. */}
       <Route path="/tasks" element={<GlobalTasksRoute />} />
+      {/* The task board (spec 2026-12-03-task-board): workspace-level like `/tasks`, same index. */}
+      <Route path="/board" element={<BoardRoute />} />
       <Route path="/dashboard" element={<Suspense fallback={<ScreenLoading label="Loading dashboard…" />}><DashboardRoute /></Suspense>} />
 
       {/* Managers are global (spec 2026-10-31-managers): no project owns one. */}

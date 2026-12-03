@@ -5,6 +5,7 @@ import { useWorkspaceUiState, workspaceQueryKeys } from '@/api/queries'
 import { getWorkspaceUiState, putWorkspaceUiState } from '@/api/client'
 export type Tiles = {
   automations: boolean
+  board: boolean
   fleet: boolean
   needsYou: boolean
   recent: boolean
@@ -14,6 +15,7 @@ export type Tiles = {
 export type TileId = keyof Tiles | 'overview' | 'portfolio'
 export const defaultOrder: TileId[] = [
   'overview',
+  'board',
   'needsYou',
   'recent',
   'fleet',
@@ -25,7 +27,7 @@ export const defaultOrder: TileId[] = [
 const isKnownTile = (id: string): id is TileId => defaultOrder.includes(id as TileId)
 export function normalizeOrder(saved: string[] = []): TileId[] {
   const order = saved.filter(isKnownTile)
-  const legacyDefault = defaultOrder.filter((id) => id !== 'automations')
+  const legacyDefault = defaultOrder.filter((id) => id !== 'automations' && id !== 'board')
   const matches = (candidate: TileId[]) =>
     order.length === candidate.length && order.every((id, index) => id === candidate[index])
   // Upgrade the incomplete legacy default only. A complete sequence may be
@@ -58,6 +60,7 @@ export function useDashboardPreferences() {
   bag.current = parsed
   const tiles = local?.tiles ?? {
     automations: parsed.tiles?.automations ?? true,
+    board: parsed.tiles?.board ?? true,
     fleet: parsed.tiles?.fleet ?? true,
     needsYou: parsed.tiles?.needsYou ?? true,
     recent: parsed.tiles?.recent ?? true,

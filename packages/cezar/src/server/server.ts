@@ -135,6 +135,7 @@ import {
   type GroupResponse,
   type GroupVariant,
   type PickVariantResponse,
+  type AgentActivity,
   type RunIndexEntry,
   type RunTag,
   type RunsIndexResponse,
@@ -288,6 +289,7 @@ import {
 } from '../runs/event-history.ts';
 import { readRunUserMessages } from '../runs/user-messages.ts';
 import { byLastActivityDesc, compareIsoDesc, lastActivityAt, readRunIndexDiagnostic, readRunIndexFromDisk } from '../runs/run-index.ts';
+import { boardPlacement } from '../runs/board-stage.ts';
 import { isV2WireEventType } from '../runs/ui-event-sink.ts';
 import { onRunDeleted, onRunEvent } from './sse-subscriptions.ts';
 import {
@@ -9163,7 +9165,7 @@ export function createAppParts(deps: ServerDeps) {
     return numbers;
   };
 
-  const runIndexEntry = (projectId: string, run: RunRecord): RunIndexEntry => {
+  const runIndexEntry = (projectId: string, run: RunRecord, activity?: AgentActivity): RunIndexEntry => {
     const usage = currentUsage(run.id);
     const automationId = run.deferredBinding ? undefined :
       run.automation?.automationId ?? run.automationTrigger?.automationId ?? run.automationTracker?.automationId;
@@ -9200,6 +9202,9 @@ export function createAppParts(deps: ServerDeps) {
     ...(automationId !== undefined ? { automationId } : {}),
     ...(run.startedAt !== undefined ? { startedAt: run.startedAt } : {}),
     lastActivityAt: lastActivityAt(run),
+    board: boardPlacement(run),
+    ...(run.waitingSince !== undefined ? { waitingSince: run.waitingSince } : {}),
+    ...(activity !== undefined ? { agentActivity: activity } : {}),
     // The tracker-reference inputs, verbatim — the cockpit's `taskReference()` owns the rule
     // that picks between them (see the schema's note).
     ...(run.pullRequestUrl !== undefined ? { pullRequestUrl: run.pullRequestUrl } : {}),
@@ -9281,7 +9286,12 @@ export function createAppParts(deps: ServerDeps) {
         if (recent.length > RUNS_INDEX_PER_PROJECT) truncated.push(project.id);
         const mentioned: number[] = [];
         for (const run of recent.slice(0, RUNS_INDEX_PER_PROJECT)) {
-          runs.push(runIndexEntry(project.id, run));
+          // Live only: a finished run's last tool call is history, not "what now".
+          // Waiting too: a question asked mid-implementation keeps the card in Implementing.
+          const working = run.status === 'running' || run.status === 'waiting';
+          if (working && owned) owned.store.liveActivity.seedOnce(run.id, () => owned.store.readEvents(run.id));
+          const live = working ? owned?.store.liveActivity.of(run.id, run.workflowDef?.graph ? run.workflowDef.graph.nodes.length : (run.workflowDef?.steps.length ?? 1)) : undefined;
+          runs.push(runIndexEntry(project.id, run, live));
           mentioned.push(...mentionedReferenceNumbers(run));
         }
         if (mentioned.length > 0) {

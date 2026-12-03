@@ -216,6 +216,7 @@ describe('dashboard decisions', () => {
     expect(JSON.parse(body!).dashboard).toEqual({
       order: [
         'overview',
+        'board',
         'needsYou',
         'recent',
         'fleet',
@@ -227,6 +228,7 @@ describe('dashboard decisions', () => {
       future: 'preserve',
       tiles: {
         automations: true,
+        board: true,
         fleet: true,
         needsYou: false,
         recent: false,
@@ -298,6 +300,7 @@ it('restores all modules and closes Customize', async () => {
   await waitFor(() => expect(calls.some((c) => c.body)).toBe(true))
   expect(JSON.parse(calls.find((c) => c.body)!.body!).dashboard.tiles).toEqual({
     automations: true,
+    board: true,
     fleet: true,
     needsYou: true,
     recent: true,

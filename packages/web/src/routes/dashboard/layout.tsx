@@ -22,6 +22,7 @@ const names: Record<TileId, string> = {
   overview: 'Workspace overview',
   portfolio: 'Projects',
   automations: 'Automations',
+  board: 'Board',
   fleet: 'Queue & scheduling',
   needsYou: 'Needs you',
   recent: 'Recent results & GitHub',
@@ -73,7 +74,7 @@ export function DashboardLayout({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
   const visible = order.filter((id) => modules[id])
-  const wide = new Set<TileId>(['overview', 'portfolio', 'usage', 'trends'])
+  const wide = new Set<TileId>(['overview', 'board', 'portfolio', 'usage', 'trends'])
   // Pair consecutive compact modules in DOM order. A leftover card fills its row;
   // dense grid packing would make visual order disagree with keyboard/drag order.
   let unpaired: TileId | undefined

@@ -46,6 +46,7 @@ import { RUN_TAGS_MAX, runTagSchema } from '@open-mercato/cezar-contract';
 import { dispatchSchema, runParkedSchema, runSubjectSchema, trackerAssociationSchema, trackerAutomationEventSchema, webhookAttentionRequestSchema, webhookCompletionReasonSchema, worktreeLifecycleProjectionSchema } from '@open-mercato/cezar-contract';
 
 import { foldReportedModel, foldRunModels } from './reported-model.ts';
+import { LiveActivity } from './live-activity.ts';
 import { RUNNER_IDS } from '../core/agent-runner.ts';
 
 import type { RunnerId } from '../core/agent-runner.ts';
@@ -1354,6 +1355,8 @@ function lockRunIndex(dataDir: string): () => void {
  */
 export class RunStore extends EventEmitter {
   private runs = new Map<string, RunRecord>();
+  /** What each live agent is doing now, for the board (spec 2026-12-03-task-board). */
+  readonly liveActivity = new LiveActivity();
   private lifecycleObserver?: RunLifecycleObserver;
   private lifecycleSnapshots = new Map<string, RunLifecycleSnapshot>();
 
@@ -2108,6 +2111,7 @@ export class RunStore extends EventEmitter {
     // appends at agent-event rates are effectively free.
     this.persistEvent(runId, full);
     this.emit('event', { runId, event: full });
+    this.liveActivity.observe(runId, full);
     if (full.type === 'session.started' && typeof full.backend === 'string') this.sessionBackends.set(runId, full.backend);
     if (full.type === 'session.started' || full.type === 'turn.completed') this.recordReportedModel(run, full);
     // A new step or Continue may run another backend: the last session's no longer names it.
@@ -2567,6 +2571,7 @@ export class RunStore extends EventEmitter {
     this.forgotten.add(id);
     if (this.runs.has(id)) this.observeLifecycle(id, undefined);
     this.sessionBackends.delete(id);
+    this.liveActivity.forget(id);
     this.persisted.delete(id);
     const existed = this.runs.delete(id);
     if (existed) this.emit('deleted', id);

@@ -1,4 +1,5 @@
 import { DashboardAutomations } from './automations'
+import { DashboardBoardTile } from './board-tile'
 import { AutomationOutcomes, BackendComparison } from './insights'
 import { Overview } from './overview'
 import { useContext, useEffect, useRef, useState } from 'react'
@@ -82,7 +83,7 @@ function DashboardView({ entryKey }: { entryKey: string }) {
       ? (['usage', 'trends'] as const)
       : view === 'automations'
         ? (['automations'] as const)
-        : (['fleet', 'needsYou', 'recent'] as const)
+        : (['board', 'fleet', 'needsYou', 'recent'] as const)
   const scope =
     view === 'overview'
       ? ['overview' as const, 'portfolio' as const, ...viewTiles]
@@ -97,6 +98,7 @@ function DashboardView({ entryKey }: { entryKey: string }) {
   const tiles = {
     ...savedTiles,
     automations: view === 'automations' && savedTiles.automations,
+    board: view === 'overview' && savedTiles.board,
     fleet: view === 'overview' && savedTiles.fleet,
     needsYou: view === 'overview' && savedTiles.needsYou,
     recent: view === 'overview' && savedTiles.recent,
@@ -264,6 +266,7 @@ function DashboardView({ entryKey }: { entryKey: string }) {
                       {
                         {
                           automations: 'Automations',
+                          board: 'Board',
                           fleet: 'Queue & scheduling',
                           needsYou: 'Needs you',
                           recent: 'Recent results & GitHub',
@@ -390,6 +393,7 @@ function DashboardView({ entryKey }: { entryKey: string }) {
                   modules={{
                     ...overviewModules,
                     automations: tiles.automations ? <DashboardAutomations /> : null,
+                    board: tiles.board ? <DashboardBoardTile /> : null,
                     fleet:
                       tiles.fleet && query.data ? (
                         <Card className="gap-0 py-0">

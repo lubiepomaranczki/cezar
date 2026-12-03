@@ -1,6 +1,7 @@
 import {
   CheckIcon,
   ChevronDownIcon,
+  KanbanIcon,
   LayersIcon,
   LayoutDashboardIcon,
   MenuIcon,
@@ -1040,6 +1041,7 @@ function SidebarContent({
               <h2 className="px-3 pt-3 pb-1 eyebrow text-soft-foreground">Workspace</h2>
               <DashboardLink onNavigate={onNavigate} />
               <AllTasksLink active={globalTasks} onNavigate={onNavigate} />
+              <BoardLink onNavigate={onNavigate} />
               {workspaceQuestions ? <SidebarNavigateContext.Provider value={onNavigate}>{workspaceQuestions}</SidebarNavigateContext.Provider> : null}
               {workspace.map((item) => (
                 <SidebarNavRow
@@ -1155,6 +1157,21 @@ function DashboardLink({ onNavigate }: { onNavigate?: () => void }) {
     >
       <LayoutDashboardIcon className="size-4 shrink-0" aria-hidden="true" />
       Dashboard
+    </NavLink>
+  )
+}
+
+/** The task board (`/board`, spec 2026-12-03-task-board); a `NavLink` for its query strings. */
+function BoardLink({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <NavLink
+      to="/board"
+      data-slot="board-link"
+      onClick={onNavigate}
+      className={({ isActive }) => cn(NAV_ROW_CLASS, isActive && NAV_ROW_ACTIVE_CLASS)}
+    >
+      <KanbanIcon className="size-4 shrink-0" aria-hidden="true" />
+      Board
     </NavLink>
   )
 }

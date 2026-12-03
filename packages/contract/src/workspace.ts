@@ -261,19 +261,20 @@ export type WorkspaceLastLocation = z.infer<typeof workspaceLastLocationSchema>;
 
 /** Optional dashboard preferences; old/new clients preserve unknown keys. */
 // Reserve room for every supported widget in addition to the future-ID budget.
-const dashboardKnownTileIds = new Set(['fleet', 'needsYou', 'recent', 'usage', 'trends', 'overview', 'portfolio', 'automations']);
+const dashboardKnownTileIds = new Set(['fleet', 'needsYou', 'recent', 'usage', 'trends', 'overview', 'portfolio', 'automations', 'board']);
 const dashboardTileOrderSchema = z.array(z.string().min(1).max(64))
   .max(200 + dashboardKnownTileIds.size)
   .refine(items => items.filter(id => !dashboardKnownTileIds.has(id)).length <= 200, 'Too many unknown dashboard tiles')
   .refine(items => new Set(items).size === items.length, 'Duplicate dashboard tile');
 export const dashboardPreferencesInputSchema = z.looseObject({
   order: dashboardTileOrderSchema.optional(),
-  tiles: z.looseObject({ automations: z.boolean().optional(), fleet: z.boolean().optional(), needsYou: z.boolean().optional(), recent: z.boolean().optional(), usage: z.boolean().optional(), trends: z.boolean().optional() }).optional(),
+  tiles: z.looseObject({ automations: z.boolean().optional(), board: z.boolean().optional(), fleet: z.boolean().optional(), needsYou: z.boolean().optional(), recent: z.boolean().optional(), usage: z.boolean().optional(), trends: z.boolean().optional() }).optional(),
 });
 export const dashboardPreferencesSchema = z.looseObject({
   order: dashboardTileOrderSchema.catch([]).optional(),
   tiles: z.looseObject({
     automations: z.boolean().catch(true).optional(),
+    board: z.boolean().catch(true).optional(),
     fleet: z.boolean().catch(true).optional(),
     needsYou: z.boolean().catch(true).optional(),
     recent: z.boolean().catch(true).optional(),

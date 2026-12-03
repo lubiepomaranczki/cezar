@@ -157,6 +157,8 @@ describe('workspace runs index API', () => {
       workflow: 'build',
       // Always present: the sort key, computed from the steps the slim row leaves behind.
       lastActivityAt: '2026-07-14T11:00:00Z',
+      // Always present: the board column, computed from the same steps (spec 2026-12-03-task-board).
+      board: { stage: 'done', since: '2026-07-14T11:00:00Z' },
     });
     // The fat keys neither consumer has a use for never reach the wire — `workflow` rides along
     // as a plain string, `steps[]` and `workflowDef` (the expensive half) do not.
